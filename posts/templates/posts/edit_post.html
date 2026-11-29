@@ -42,23 +42,39 @@
                 <div class="form-group">
                     <label>CURRENT MEDIA</label>
 
-                    <div class="current-post-media">
+                    
+<div class="current-post-media">
 
-                        {% for media in post.media.all %}
+    {% for media in post.media.all %}
 
-                            {% if media.media_type == 'image' %}
-                                <img src="{{ media.file.url }}" alt="Post image">
-                            {% else %}
-                                <video controls>
-                                    <source src="{{ media.file.url }}">
-                                </video>
-                            {% endif %}
+        <div class="current-media-item" id="media-{{ media.id }}">
 
-                        {% empty %}
-                            <p>No media attached.</p>
-                        {% endfor %}
+            {% if media.media_type == 'image' %}
+                <img src="{{ media.file.url }}" alt="Post image">
+            {% else %}
+                <video controls>
+                    <source src="{{ media.file.url }}">
+                </video>
+            {% endif %}
 
-                    </div>
+            <label class="remove-media-button">
+                <input
+                    type="checkbox"
+                    name="delete_media"
+                    value="{{ media.id }}"
+                    class="delete-media-checkbox"
+                >
+                <span>×</span>
+            </label>
+
+        </div>
+
+    {% empty %}
+        <p>No media attached.</p>
+    {% endfor %}
+
+</div>
+
                 </div>
 
                 <div class="form-group">

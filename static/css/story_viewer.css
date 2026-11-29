@@ -1,0 +1,285 @@
+
+/* =========================================================
+   MARVELSPACE — STORY VIEWER
+   01. Global Layout
+   02. Story Container
+   03. Progress Bar
+   04. Header
+   05. Story Media
+   06. Navigation
+   07. Footer
+   08. Responsive
+========================================================= */
+
+
+/* 01. GLOBAL LAYOUT */
+
+.story-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100vh;
+    padding: 20px;
+
+    background: #080808;
+    overflow: hidden;
+}
+
+.story-viewer-background {
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(190, 20, 35, 0.12),
+            transparent 55%
+        ),
+        #080808;
+}
+
+
+/* 02. STORY CONTAINER */
+
+.story-container {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 430px;
+    height: min(850px, calc(100vh - 40px));
+
+    overflow: hidden;
+
+    background: #151515;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.65),
+        0 0 35px rgba(220, 25, 40, 0.08);
+}
+
+
+/* 03. PROGRESS BAR */
+
+.story-progress {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+
+    z-index: 5;
+
+    height: 3px;
+
+    overflow: hidden;
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.story-progress-fill {
+    width: 0%;
+    height: 100%;
+
+    background: #ffffff;
+    border-radius: inherit;
+}
+
+
+/* 04. HEADER */
+
+.story-header {
+    position: absolute;
+    top: 28px;
+    left: 16px;
+    right: 16px;
+
+    z-index: 5;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.story-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.story-avatar {
+    width: 38px;
+    height: 38px;
+
+    object-fit: cover;
+    border-radius: 50%;
+
+    border: 2px solid #e62429;
+}
+
+.story-avatar-placeholder {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+    border: 2px solid #e62429;
+
+    background: #292929;
+    color: #ffffff;
+
+    font-weight: 800;
+    font-size: 16px;
+}
+
+.story-author-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.story-username {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.story-time {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+}
+
+.story-close {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 30px;
+    font-weight: 300;
+
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+
+    transition: background 0.2s ease;
+}
+
+.story-close:hover {
+    background: #e62429;
+}
+
+
+/* 05. STORY MEDIA */
+
+.story-media {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #090909;
+}
+
+.story-content {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+
+/* 06. NAVIGATION */
+
+.story-navigation {
+    position: absolute;
+    top: 75px;
+    bottom: 65px;
+
+    z-index: 3;
+
+    width: 30%;
+
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.story-previous {
+    left: 0;
+}
+
+.story-next {
+    right: 0;
+}
+
+
+/* 07. FOOTER */
+
+.story-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    z-index: 5;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 16px;
+
+    background: linear-gradient(
+        transparent,
+        rgba(0, 0, 0, 0.75)
+    );
+}
+
+.story-footer span:first-child {
+    color: #e62429;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.story-expiration {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+}
+
+
+/* 08. RESPONSIVE */
+
+@media (max-width: 600px) {
+    .story-viewer {
+        padding: 0;
+    }
+
+    .story-container {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+
+        border: none;
+        border-radius: 0;
+    }
+
+    .story-footer {
+        padding: 20px;
+    }
+}

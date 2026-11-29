@@ -1,6 +1,6 @@
 
 from django import forms
-from .models import Post
+from .models import Post, Comment
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -44,3 +44,15 @@ class PostMediaForm(forms.Form):
             'accept': 'image/*,video/*'
         })
     )
+class CommentForm(forms.ModelForm):
+
+    class Meta:
+        model = Comment
+        fields = ['text']
+        widgets = {
+            'text': forms.Textarea(attrs={
+                'placeholder': 'Write a comment...',
+                'maxlength': 500,
+                'rows': 2,
+            })
+        }

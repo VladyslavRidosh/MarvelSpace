@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -10,6 +9,9 @@ urlpatterns = [
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/', include('accounts.urls')),
     path('posts/', include('posts.urls')),
+
+    path('messages/', include('messaging.urls')),
+    path('journey/', include('journey.urls')),
 
     path('', include('core.urls')),
 ]

@@ -1,0 +1,156 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Hero Journey — MarvelSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/hero-journey.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="journey-page">
+
+    <section class="journey-header">
+        <div class="journey-header-content">
+            <span class="journey-eyebrow">YOUR MARVEL STORY</span>
+
+            <h1>HERO <span>JOURNEY</span></h1>
+
+            <p>
+                Every legend starts somewhere.
+                Complete missions, earn XP and become part of the universe.
+            </p>
+        </div>
+
+        <div class="journey-xp-card">
+            <span class="xp-label">YOUR EXPERIENCE</span>
+            <strong>{{ request.user.xp }} <small>XP</small></strong>
+            <span class="xp-description">Keep growing, keep exploring.</span>
+        </div>
+    </section>
+
+    <section class="journey-rank-section">
+        <div class="journey-section-heading">
+            <div>
+                <span class="journey-eyebrow">CHARACTER PROGRESSION</span>
+                <h2>CHOOSE YOUR DESTINY</h2>
+            </div>
+        </div>
+
+        <div class="journey-rank-grid">
+
+            <div class="journey-rank-card civilian-rank {% if request.user.role == 'civilian' %}current-rank{% endif %}">
+                <span class="rank-number">01</span>
+                <div class="rank-icon">👤</div>
+                <h3>CIVILIAN</h3>
+                <p>Your story begins here.</p>
+                {% if request.user.role == 'civilian' %}
+    <span class="rank-status">CURRENT RANK</span>
+{% else %}
+    <span class="rank-status rank-unlocked">COMPLETED</span>
+{% endif %}
+            </div>
+
+            <div class="journey-rank-card hero-rank {% if request.user.role == 'hero' %}current-rank{% endif %}">
+                <span class="rank-number">02</span>
+                <div class="rank-icon">⚡</div>
+                <h3>HERO</h3>
+                <p>Make your mark on the universe.</p>
+                {% if request.user.role == 'hero' %}
+    <span class="rank-status">CURRENT RANK</span>
+{% elif request.user.role == 'avenger' %}
+    <span class="rank-status rank-unlocked">COMPLETED</span>
+{% else %}
+    <span class="rank-status rank-locked">LOCKED</span>
+{% endif %}
+            </div>
+
+            <div class="journey-rank-card avenger-rank {% if request.user.role == 'avenger' %}current-rank{% endif %}">
+                <span class="rank-number">03</span>
+                <div class="rank-icon">★</div>
+                <h3>AVENGER</h3>
+                <p>Become a legend of the community.</p>
+                {% if request.user.role == 'avenger' %}
+    <span class="rank-status">CURRENT RANK</span>
+{% else %}
+    <span class="rank-status rank-locked">LOCKED</span>
+{% endif %}
+            </div>
+
+        </div>
+    </section>
+
+    <section class="journey-missions-section">
+
+        <div class="journey-section-heading">
+            <div>
+                <span class="journey-eyebrow">FIRST CHAPTER</span>
+                <h2>CIVILIAN → HERO</h2>
+                <p>Complete all required missions to unlock your Hero rank.</p>
+            </div>
+        </div>
+
+        <div class="journey-mission-grid">
+
+            {% for mission in hero_missions %}
+                {% include 'journey/mission_card.html' with mission=mission %}
+            {% empty %}
+                <p>No missions available yet.</p>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="journey-missions-section">
+
+        <div class="journey-section-heading">
+            <div>
+                <span class="journey-eyebrow">SECOND CHAPTER</span>
+                <h2>HERO → AVENGER</h2>
+                <p>Prove your dedication and earn your place among the Avengers.</p>
+            </div>
+        </div>
+
+        <div class="journey-mission-grid">
+
+            {% for mission in avenger_missions %}
+                {% include 'journey/mission_card.html' with mission=mission %}
+            {% empty %}
+                <p>No missions available yet.</p>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="journey-missions-section legendary-section">
+
+        <div class="journey-section-heading">
+            <div>
+                <span class="journey-eyebrow">BEYOND THE LIMITS</span>
+                <h2>LEGENDARY ACHIEVEMENTS</h2>
+                <p>Your journey doesn't end when you become an Avenger.</p>
+            </div>
+        </div>
+
+        <div class="journey-mission-grid">
+
+            {% for mission in legendary_missions %}
+                {% include 'journey/mission_card.html' with mission=mission %}
+            {% empty %}
+                <p>No achievements available yet.</p>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/journey.js' %}"></script>
+{% endblock %}

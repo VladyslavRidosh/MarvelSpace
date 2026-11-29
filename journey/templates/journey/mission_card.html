@@ -1,0 +1,68 @@
+
+<div class="mission-card {% if mission.is_completed %}mission-completed{% endif %} {% if mission.is_locked %}mission-locked{% endif %}">
+    <div class="mission-card-top">
+        <span class="mission-category">
+            {% if mission.is_required %}
+                MAIN MISSION
+            {% else %}
+                SIDE MISSION
+            {% endif %}
+        </span>
+
+        {% if mission.is_locked %}
+    <span class="mission-check">🔒 LOCKED</span>
+{% elif mission.is_completed %}
+    <span class="mission-check">✓ COMPLETED</span>
+{% else %}
+    <span class="mission-xp">+{{ mission.xp_reward }} XP</span>
+{% endif %}
+    </div>
+
+    <div class="mission-card-content">
+
+        <h3>{{ mission.title }}</h3>
+
+        <p>{{ mission.description }}</p>
+
+    </div>
+
+    <div class="mission-progress-info">
+        <span>PROGRESS</span>
+
+        <span>
+            {{ mission.current_progress }} / {{ mission.target }}
+        </span>
+    </div>
+
+    <div class="mission-progress-track">
+    <div
+        class="mission-progress-fill"
+        data-progress="{{ mission.progress_percent }}">
+    </div>
+</div>
+
+    <div class="mission-card-bottom">
+
+        {% if mission.is_locked %}
+    <span class="mission-status locked-status">
+        RANK LOCKED
+    </span>
+{% elif mission.is_completed %}
+    <span class="mission-status completed-status">
+        MISSION COMPLETED
+    </span>
+{% else %}
+    <span class="mission-status">
+        IN PROGRESS
+    </span>
+{% endif %}
+
+        {% if mission.is_required %}
+            <span class="mission-type">REQUIRED</span>
+        {% else %}
+            <span class="mission-type">OPTIONAL</span>
+        {% endif %}
+
+    </div>
+
+</div>

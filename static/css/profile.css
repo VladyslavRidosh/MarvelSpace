@@ -21,29 +21,30 @@
 
 /* COVER */
 
+
+/* COVER */
+
 .profile-cover {
-    height: 190px;
+    height: 220px;
     position: relative;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    background:
-        radial-gradient(circle, rgba(255,255,255,0.18) 2px, transparent 3px),
-        #e62429;
+
+    background-color: #e62429;
+    background-image:
+        radial-gradient(circle, rgba(255,255,255,0.18) 2px, transparent 3px);
     background-size: 13px 13px;
+
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto, cover;
+
     border-bottom: 4px solid #171717;
 }
 
-.profile-cover::before {
-    content: "";
-    position: absolute;
-    width: 350px;
-    height: 350px;
-    border: 25px solid rgba(255,255,255,0.12);
-    border-radius: 50%;
-    transform: rotate(-20deg);
-}
+/* DECORATION */
 
 .profile-cover-text {
     position: relative;
@@ -215,6 +216,7 @@
     font-family: 'Bangers', cursive;
     font-size: 32px;
     letter-spacing: 2px;
+    color: #ffffff;
 }
 
 .profile-section-heading span {
@@ -706,3 +708,41 @@
     display: block;
 }
 
+/* PROFILE STORIES HEADING */
+
+.profile-stories-section .profile-section-heading h2 {
+    color: #ffffff;
+}
+
+.profile-stories-section .profile-section-heading {
+    border-bottom-color: #ffffff;
+}
+/* PROFILE ACTIONS */
+
+.profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.profile-actions .follow-form {
+    margin: 0;
+}
+
+.message-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: #ffcf33;
+    color: #000;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #c62828;
+    transition: 0.2s ease;
+}
+
+.message-button:hover {
+    background: #ffe071;
+    transform: translateY(-2px);
+}

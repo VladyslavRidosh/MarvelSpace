@@ -7,6 +7,8 @@ from django.contrib.auth.decorators import login_required
 from .forms import RegisterForm, ProfileEditForm
 from posts.models import Post
 from .models import Follow
+from core.models import Notification
+from journey.services import record_activity, sync_mission_progress
 User = get_user_model()
 
 
@@ -106,6 +108,7 @@ def edit_profile(request):
         {'form': form}
     )
 
+
 @login_required
 def toggle_follow(request, username):
     if request.method != 'POST':
@@ -142,12 +145,24 @@ def toggle_follow(request, username):
             following=profile_user
         )
 
+        Notification.objects.create(
+            recipient=profile_user,
+            sender=request.user,
+            notification_type='follow'
+        )
+
         messages.success(
             request,
             f"You are now following {profile_user.username}!"
         )
 
+    record_activity(request.user)
+
+    sync_mission_progress(request.user)
+    sync_mission_progress(profile_user)
+
     return redirect('profile', username=username)
+
 def followers_list(request, username):
     profile_user = get_object_or_404(
         User,

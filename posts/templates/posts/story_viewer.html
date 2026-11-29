@@ -1,0 +1,115 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Story | MarvelSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/story_viewer.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="story-viewer">
+
+    <div class="story-viewer-background"></div>
+
+    <div class="story-container">
+
+        <!-- Progress Bar -->
+        <div class="story-progress">
+            <div
+                class="story-progress-fill"
+                id="storyProgress"
+            ></div>
+        </div>
+
+        <!-- Header -->
+        <div class="story-header">
+
+            <div class="story-author">
+
+                {% if story.author.avatar %}
+                    <img
+                        src="{{ story.author.avatar.url }}"
+                        alt="{{ story.author.username }}"
+                        class="story-avatar"
+                    >
+                {% else %}
+                    <div class="story-avatar-placeholder">
+                        {{ story.author.username|first|upper }}
+                    </div>
+                {% endif %}
+
+                <div class="story-author-info">
+                    <span class="story-username">
+                        {{ story.author.username }}
+                    </span>
+
+                    <span class="story-time">
+                        {{ story.created_at|timesince }} ago
+                    </span>
+                </div>
+
+            </div>
+
+            <a href="{% url 'stories' %}" class="story-close">
+                &times;
+            </a>
+
+        </div>
+
+        <!-- Story Media -->
+        <div class="story-media">
+
+            {% if story.media_type == 'image' %}
+
+                <img
+                    src="{{ story.file.url }}"
+                    alt="Story by {{ story.author.username }}"
+                    class="story-content"
+                >
+
+            {% elif story.media_type == 'video' %}
+
+                <video
+                    src="{{ story.file.url }}"
+                    class="story-content"
+                    autoplay
+                    playsinline
+                    controls
+                ></video>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Navigation -->
+        {% if previous_story %}
+            <a
+                href="{% url 'story_viewer' previous_story.id %}"
+                class="story-navigation story-previous"
+                aria-label="Previous story"
+            ></a>
+        {% endif %}
+
+        {% if next_story %}
+            <a
+                href="{% url 'story_viewer' next_story.id %}"
+                class="story-navigation story-next"
+                aria-label="Next story"
+            ></a>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="story-footer">
+            <span>MARVELSPACE</span>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/story_viewer.js' %}"></script>
+
+{% endblock %}

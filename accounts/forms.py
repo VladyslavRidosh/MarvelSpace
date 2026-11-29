@@ -45,6 +45,7 @@ class ProfileEditForm(forms.ModelForm):
             'username',
             'email',
             'avatar',
+            'banner',
             'bio',
         ]
 
@@ -63,3 +64,4 @@ class ProfileEditForm(forms.ModelForm):
                 'rows': 4,
             }),
         }
+        

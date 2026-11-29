@@ -73,6 +73,30 @@ class Like(models.Model):
 
     def __str__(self):
         return f'{self.user.username} likes post #{self.post.id}'
+
+class Comment(models.Model):
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
+
+    text = models.TextField(max_length=500)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'Comment by {self.author.username} on post #{self.post.id}'
+
 class Story(models.Model):
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -97,3 +121,31 @@ class Story(models.Model):
 
     def __str__(self):
         return f'Story by {self.author.username}'
+class SavedPost(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='saved_posts'
+    )
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name='saved_by'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'post'],
+                name='unique_user_saved_post'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.user.username} saved post #{self.post.id}'

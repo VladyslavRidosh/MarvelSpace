@@ -1,24 +1,49 @@
 from django.shortcuts import render
+from django.http import JsonResponse
 from django.contrib.auth import get_user_model
 
-from posts.models import Post
-
-
+from posts.models import Post, Story , SavedPost
+from django.contrib.auth.decorators import login_required
+from .models import Notification
+from journey.services import record_activity, sync_mission_progress
 User = get_user_model()
+
 
 
 def home(request):
     posts = Post.objects.select_related(
         'author'
     ).prefetch_related(
-        'media'
+        'media',
+        'likes',
+        'comments__author'
     ).all()
+
+    stories = Story.objects.select_related(
+        'author'
+    ).order_by('-created_at')
+
+    saved_post_ids = set()
+
+    if request.user.is_authenticated:
+        record_activity(request.user)
+        sync_mission_progress(request.user)
+        saved_post_ids = set(
+            SavedPost.objects.filter(
+                user=request.user
+            ).values_list('post_id', flat=True)
+        )
 
     return render(
         request,
         'core/home.html',
-        {'posts': posts}
+        {
+            'posts': posts,
+            'stories': stories,
+            'saved_post_ids': saved_post_ids
+        }
     )
+
 
 
 def search(request):
@@ -37,9 +62,11 @@ def search(request):
         'core/search.html',
         {
             'query': query,
-            'users': users
+            'users': users,
         }
     )
+
+
 def explore(request):
     posts = Post.objects.filter(
         media__media_type='image'
@@ -56,3 +83,35 @@ def explore(request):
             'posts': posts
         }
     )
+@login_required
+def notifications(request):
+    Notification.objects.filter(
+        recipient=request.user,
+        is_read=False
+    ).update(is_read=True)
+
+    user_notifications = Notification.objects.filter(
+        recipient=request.user
+    ).select_related(
+        'sender',
+        'post',
+        'post__author'
+    )
+
+    return render(
+        request,
+        'core/notifications.html',
+        {
+            'notifications': user_notifications
+        }
+    )
+@login_required
+def unread_notifications_api(request):
+    count = Notification.objects.filter(
+        recipient=request.user,
+        is_read=False
+    ).count()
+
+    return JsonResponse({
+        'unread_count': count
+    })

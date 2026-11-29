@@ -1,6 +1,5 @@
-
 from django.contrib import admin
-from .models import Post, PostMedia, Like
+from .models import Post, PostMedia, Like, SavedPost
 
 
 class PostMediaInline(admin.TabularInline):
@@ -27,3 +26,13 @@ class LikeAdmin(admin.ModelAdmin):
     list_display = ('id', 'user', 'post', 'created_at')
     list_filter = ('created_at',)
     search_fields = ('user__username',)
+
+
+@admin.register(SavedPost)
+class SavedPostAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'post', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = (
+        'user__username',
+        'post__author__username',
+    )

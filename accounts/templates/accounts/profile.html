@@ -10,10 +10,16 @@
 
     <div class="profile-card">
 
-        <div class="profile-cover">
-            <span class="profile-cover-text">HERO PROFILE</span>
-            <span class="profile-cover-effect">POW!</span>
-        </div>
+        <div class="profile-cover" 
+        {% if profile_user.banner %}
+            style="background-image: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.35)), 
+            url('{{ profile_user.banner.url }}');"
+    {% endif %}>
+    {% if not profile_user.banner %}
+        <span class="profile-cover-text">HERO PROFILE</span>
+        <span class="profile-cover-effect">POW!</span>
+    {% endif %}
+</div>
 
         <div class="profile-main">
 
@@ -43,24 +49,35 @@
 
 {% if user.is_authenticated and user != profile_user %}
 
-    <form
-        method="POST"
-        action="{% url 'toggle_follow' profile_user.username %}"
-        class="follow-form"
-    >
-        {% csrf_token %}
+    <div class="profile-actions">
 
-        {% if is_following %}
-            <button type="submit" class="follow-button unfollow-button">
-                UNFOLLOW
-            </button>
-        {% else %}
-            <button type="submit" class="follow-button">
-                FOLLOW +
-            </button>
-        {% endif %}
+        <form
+            method="POST"
+            action="{% url 'toggle_follow' profile_user.username %}"
+            class="follow-form"
+        >
+            {% csrf_token %}
 
-    </form>
+            {% if is_following %}
+                <button type="submit" class="follow-button unfollow-button">
+                    UNFOLLOW
+                </button>
+            {% else %}
+                <button type="submit" class="follow-button">
+                    FOLLOW +
+                </button>
+            {% endif %}
+
+        </form>
+
+        <a
+            href="{% url 'start_conversation' profile_user.username %}"
+            class="follow-button message-button"
+        >
+            MESSAGE ✉
+        </a>
+
+    </div>
 
 {% elif not user.is_authenticated %}
 
@@ -137,7 +154,7 @@
 
     <div class="profile-post-item">
 
-        <a href="{% url 'home' %}" class="profile-post-link">
+        <a href="{% url 'home' %}#post-{{ post.id }}" class="profile-post-link">
 
             {% with first_media=post.media.all|first %}
 
@@ -164,7 +181,7 @@
             {% endwith %}
 
             <div class="profile-post-overlay">
-                <span>VIEW STORY</span>
+                <span>VIEW POST</span>
             </div>
 
         </a>

@@ -1,0 +1,101 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications — MarvelSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="notifications-page">
+
+    <div class="notifications-heading">
+        <h1>NOTIFICATIONS</h1>
+        <span>YOUR HERO ACTIVITY</span>
+    </div>
+
+    {% if notifications %}
+
+        <div class="notifications-list">
+
+            {% for notification in notifications %}
+
+                <a
+                    href="{% if notification.post %}{% url 'home' %}#post-{{ notification.post.id }}{% else %}{% url 'profile' notification.sender.username %}{% endif %}"
+                    class="notification-item {% if notification.notification_type == 'rank_up' %}rank-up-notification{% endif %} {% if not notification.is_read %}unread{% endif %}"
+                >
+
+                    <div class="notification-avatar">
+
+                        {% if notification.sender.avatar %}
+                            <img
+                                src="{{ notification.sender.avatar.url }}"
+                                alt="{{ notification.sender.username }}"
+                            >
+                        {% else %}
+                            <span>
+                                {{ notification.sender.username|first|upper }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="notification-info">
+
+    {% if notification.notification_type == 'rank_up' %}
+
+        {% if notification.rank == 'hero' %}
+    <strong>⚡ HERO UNLOCKED!</strong>
+    <span>You have officially become a Hero!</span>
+
+{% elif notification.rank == 'avenger' %}
+    <strong>★ AVENGER UNLOCKED!</strong>
+    <span>You have officially joined the Avengers!</span>
+{% endif %}
+
+    {% else %}
+
+        <strong>{{ notification.sender.username }}</strong>
+
+        {% if notification.notification_type == 'like' %}
+            <span>liked your post ❤️</span>
+
+        {% elif notification.notification_type == 'comment' %}
+            <span>commented on your post 💬</span>
+
+        {% elif notification.notification_type == 'follow' %}
+            <span>started following you ⚡</span>
+        {% endif %}
+
+    {% endif %}
+
+    <small>{{ notification.created_at|timesince }} ago</small>
+
+</div>
+
+                    {% if not notification.is_read %}
+                        <span class="notification-dot"></span>
+                    {% endif %}
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="notifications-empty">
+            <span>!</span>
+            <h2>NO SIGNALS YET!</h2>
+            <p>Your hero activity will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

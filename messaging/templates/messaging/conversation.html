@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chat with {{ other_user.username }} — MarvelSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/messages.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="chat-page">
+
+    <div class="chat-header">
+
+        <a href="{% url 'profile' other_user.username %}" class="chat-user">
+            <div class="chat-avatar">
+                {% if other_user.avatar %}
+                    <img src="{{ other_user.avatar.url }}" alt="{{ other_user.username }}">
+                {% else %}
+                    {{ other_user.username|first|upper }}
+                {% endif %}
+            </div>
+
+            <div>
+                <h2>{{ other_user.username }}</h2>
+                <span>MARVELSPACE MEMBER</span>
+            </div>
+        </a>
+
+        <a href="{% url 'profile' other_user.username %}" class="chat-profile-link">
+            VIEW PROFILE
+        </a>
+
+    </div>
+
+    <div class="chat-messages">
+
+        {% for message in messages %}
+
+            <div class="message-row {% if message.sender == request.user %}own-message{% else %}other-message{% endif %}">
+
+                <div class="message-bubble">
+
+                    <p>{{ message.content }}</p>
+
+                    <small>
+                        {{ message.created_at|date:"H:i" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="chat-empty">
+                <h2>NO MESSAGES YET!</h2>
+                <p>Start your conversation.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <form
+        method="post"
+        action="{% url 'send_message' conversation.id %}"
+        class="chat-input-form"
+    >
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="content"
+            maxlength="2000"
+            placeholder="Write your message..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit">
+            SEND ⚡
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

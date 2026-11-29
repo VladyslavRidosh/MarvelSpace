@@ -1,0 +1,309 @@
+
+/* =========================================================
+   MARVELSPACE — PROFILE EDITOR
+   01. Main Layout
+   02. Editor Form
+   03. Live Preview
+   04. Banner
+   05. Avatar
+   06. Profile Information
+   07. Preview Footer
+   08. Responsive
+========================================================= */
+
+
+/* 01. MAIN LAYOUT */
+
+.profile-editor-section {
+    align-items: flex-start;
+    padding-top: 55px;
+    padding-bottom: 70px;
+}
+
+.profile-editor-card {
+    width: 100%;
+    max-width: 1100px;
+    box-sizing: border-box;
+    padding: 35px;
+}
+
+.profile-editor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 35px;
+    align-items: start;
+}
+
+.profile-editor-form {
+    min-width: 0;
+}
+
+.profile-editor-form .auth-form {
+    width: 100%;
+}
+
+.profile-editor-form .auth-field input,
+.profile-editor-form .auth-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+
+/* 02. EDITOR FORM */
+
+.profile-editor-form .auth-field {
+    margin-bottom: 20px;
+}
+
+.profile-editor-form .auth-field input[type="file"] {
+    padding: 12px;
+    cursor: pointer;
+}
+
+.profile-editor-form .auth-field input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 9px 13px;
+    background: #ffcc00;
+    border: 2px solid #171717;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.profile-editor-form .auth-field input[type="file"]::file-selector-button:hover {
+    background: #ed1d24;
+    color: white;
+}
+
+
+/* 03. LIVE PREVIEW */
+
+.profile-editor-preview {
+    position: sticky;
+    top: 30px;
+    min-width: 0;
+}
+
+.profile-preview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid #171717;
+    font-family: 'Bangers', cursive;
+    font-size: 22px;
+    letter-spacing: 2px;
+}
+
+.preview-status {
+    color: #23a455;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.profile-preview-card {
+    overflow: hidden;
+    background: #fff9e8;
+    border: 3px solid #171717;
+    box-shadow: 7px 7px 0 #e62429;
+}
+
+
+/* 04. BANNER */
+
+.profile-preview-cover {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 165px;
+    overflow: hidden;
+    background-color: #252525;
+    background-image:
+        radial-gradient(#555 1px, transparent 1px),
+        linear-gradient(135deg, #e62429, #171717);
+    background-size: 8px 8px, cover;
+    background-position: center;
+    background-repeat: repeat, no-repeat;
+    background-size: 8px 8px, cover;
+    border-bottom: 3px solid #171717;
+}
+
+.profile-preview-cover::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(
+        180deg,
+        transparent 45%,
+        rgba(0, 0, 0, 0.35)
+    );
+    pointer-events: none;
+}
+
+.profile-preview-cover-text {
+    position: relative;
+    z-index: 1;
+    color: #ffcc00;
+    font-family: 'Bangers', cursive;
+    font-size: 35px;
+    letter-spacing: 3px;
+    text-shadow: 3px 3px 0 #171717;
+}
+
+
+/* 05. AVATAR */
+
+.profile-preview-content {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 0 20px 20px;
+}
+
+.profile-preview-avatar {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    margin-top: -35px;
+    overflow: hidden;
+    background: #ffcc00;
+    border: 4px solid #fff9e8;
+    outline: 3px solid #171717;
+    box-shadow: 4px 4px 0 #e62429;
+    border-radius: 50%;
+}
+
+.profile-preview-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-preview-avatar span {
+    color: #171717;
+    font-family: 'Bangers', cursive;
+    font-size: 35px;
+}
+
+
+/* 06. PROFILE INFORMATION */
+
+.profile-preview-info {
+    min-width: 0;
+    flex: 1;
+    padding-top: 12px;
+}
+
+.profile-preview-info h2 {
+    overflow-wrap: anywhere;
+    margin: 0 0 9px;
+    color: #171717;
+    font-family: 'Bangers', cursive;
+    font-size: 27px;
+    letter-spacing: 1px;
+}
+
+.profile-preview-role {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #ffcc00;
+    border: 2px solid #171717;
+    color: #171717;
+    font-size: 10px;
+    font-weight: 1000;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.profile-preview-info p {
+    min-height: 42px;
+    margin: 15px 0;
+    color: #444;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.profile-preview-xp {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #171717;
+    font-size: 11px;
+}
+
+.profile-preview-xp strong {
+    font-family: 'Bangers', cursive;
+    font-size: 20px;
+}
+
+
+/* 07. PREVIEW FOOTER */
+
+.profile-preview-footer {
+    padding: 12px;
+    background: #171717;
+    color: #ffcc00;
+    font-family: 'Bangers', cursive;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+.profile-preview-hint {
+    margin-top: 18px;
+    color: #aaa;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+
+/* 08. RESPONSIVE */
+
+@media (max-width: 850px) {
+
+    .profile-editor-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-editor-preview {
+        position: static;
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .profile-editor-card {
+        padding: 20px 15px;
+    }
+
+    .profile-preview-cover {
+        height: 125px;
+    }
+
+    .profile-preview-content {
+        gap: 13px;
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .profile-preview-avatar {
+        width: 70px;
+        height: 70px;
+    }
+
+    .profile-preview-info h2 {
+        font-size: 22px;
+    }
+
+}

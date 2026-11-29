@@ -16,7 +16,13 @@ class User(AbstractUser):
         upload_to='avatars/',
         blank=True,
         null=True
-    )
+    )   
+    
+    banner = models.ImageField(
+    upload_to='banners/',
+    blank=True,
+    null=True
+    )       
 
     bio = models.CharField(
         max_length=160,

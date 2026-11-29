@@ -5,11 +5,10 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
-from .forms import PostForm
-from .models import Post, PostMedia, Like, Story
-from datetime import timedelta
-from django.utils import timezone
-
+from .forms import PostForm, CommentForm
+from .models import Post, PostMedia, Like, Story, Comment, SavedPost
+from core.models import Notification
+from journey.services import record_activity, sync_mission_progress
 
 def validate_media(files, existing_media_count=0, existing_video=False):
     if not files:
@@ -60,6 +59,9 @@ def create_post(request):
                 post.author = request.user
                 post.save()
 
+                record_activity(request.user)
+                sync_mission_progress(request.user)
+
                 for file in files:
                     current_type = (
                         'video'
@@ -96,6 +98,7 @@ def create_post(request):
     )
 
 
+
 @login_required
 def edit_post(request, post_id):
     if request.user.role == 'civilian':
@@ -111,12 +114,6 @@ def edit_post(request, post_id):
         author=request.user
     )
 
-    existing_media = post.media.all()
-    existing_media_count = existing_media.count()
-    existing_video = existing_media.filter(
-        media_type='video'
-    ).exists()
-
     if request.method == 'POST':
         post_form = PostForm(
             request.POST,
@@ -124,6 +121,25 @@ def edit_post(request, post_id):
         )
 
         files = request.FILES.getlist('files')
+
+        # Получаем ID медиафайлов, которые пользователь хочет удалить
+        delete_media_ids = request.POST.getlist('delete_media')
+
+        # Проверяем, что удаляются только файлы этой публикации
+        media_to_delete = post.media.filter(
+            id__in=delete_media_ids
+        )
+
+        # Считаем оставшиеся файлы после удаления
+        remaining_media = post.media.exclude(
+            id__in=media_to_delete.values_list('id', flat=True)
+        )
+
+        existing_media_count = remaining_media.count()
+
+        existing_video = remaining_media.filter(
+            media_type='video'
+        ).exists()
 
         if post_form.is_valid():
             if validate_media(
@@ -133,6 +149,12 @@ def edit_post(request, post_id):
             ):
                 post_form.save()
 
+                # Удаляем отмеченные файлы
+                for media in media_to_delete:
+                    media.file.delete(save=False)
+                    media.delete()
+
+                # Добавляем новые файлы
                 for file in files:
                     current_type = (
                         'video'
@@ -176,6 +198,8 @@ def edit_post(request, post_id):
     )
 
 
+
+
 @login_required
 @require_POST
 def toggle_like(request, post_id):
@@ -195,22 +219,64 @@ def toggle_like(request, post_id):
     if like:
         like.delete()
         liked = False
+
     else:
         Like.objects.create(
             user=request.user,
             post=post
         )
+
+        Notification.objects.create(
+            recipient=post.author,
+            sender=request.user,
+            notification_type='like',
+            post=post
+        )
+
+        record_activity(request.user)
         liked = True
+
+    sync_mission_progress(request.user)
+    sync_mission_progress(post.author)
 
     return JsonResponse({
         'success': True,
         'liked': liked,
         'likes_count': post.likes.count()
     })
+
+@login_required
+@require_POST
+def toggle_save(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+
+    saved_post = SavedPost.objects.filter(
+        user=request.user,
+        post=post
+    ).first()
+
+    if saved_post:
+        saved_post.delete()
+        saved = False
+
+    else:
+        SavedPost.objects.create(
+            user=request.user,
+            post=post
+        )
+
+        saved = True
+
+    sync_mission_progress(request.user)
+
+    return JsonResponse({
+        'success': True,
+        'saved': saved,
+        'saved_count': request.user.saved_posts.count()
+    })
+
 def stories(request):
-    active_stories = Story.objects.filter(
-        created_at__gte=timezone.now() - timedelta(hours=24)
-    ).select_related(
+    all_stories = Story.objects.select_related(
         'author'
     ).order_by('-created_at')
 
@@ -218,21 +284,22 @@ def stories(request):
         request,
         'posts/stories.html',
         {
-            'stories': active_stories
+            'stories': all_stories
         }
     )
 
+
 def story_viewer(request, story_id):
-    active_stories = list(
-        Story.objects.filter(
-            created_at__gte=timezone.now() - timedelta(hours=24)
-        ).select_related('author').order_by('-created_at')
+    all_stories = list(
+        Story.objects.select_related(
+            'author'
+        ).order_by('-created_at')
     )
 
     story_index = next(
         (
             index
-            for index, story in enumerate(active_stories)
+            for index, story in enumerate(all_stories)
             if story.id == story_id
         ),
         None
@@ -241,22 +308,19 @@ def story_viewer(request, story_id):
     if story_index is None:
         return redirect('stories')
 
-    story = active_stories[story_index]
+    story = all_stories[story_index]
 
     previous_story = (
-        active_stories[story_index - 1]
+        all_stories[story_index - 1]
         if story_index > 0
         else None
     )
 
     next_story = (
-        active_stories[story_index + 1]
-        if story_index < len(active_stories) - 1
+        all_stories[story_index + 1]
+        if story_index < len(all_stories) - 1
         else None
     )
-
-    expires_at = story.created_at + timedelta(hours=24)
-    remaining_time = expires_at - timezone.now()
 
     return render(
         request,
@@ -265,10 +329,6 @@ def story_viewer(request, story_id):
             'story': story,
             'previous_story': previous_story,
             'next_story': next_story,
-            'remaining_seconds': max(
-                0,
-                int(remaining_time.total_seconds())
-            ),
         }
     )
 
@@ -306,7 +366,8 @@ def create_story(request):
             file=file,
             media_type=media_type
         )
-
+        record_activity(request.user)
+        sync_mission_progress(request.user)
         messages.success(
             request,
             'Your story has been published!'
@@ -329,3 +390,38 @@ def delete_story(request, story_id):
     messages.success(request, 'Your story has been deleted!')
 
     return redirect('stories')
+
+@login_required
+@require_POST
+def add_comment(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+
+    comment_form = CommentForm(request.POST)
+
+    if comment_form.is_valid():
+        comment = comment_form.save(commit=False)
+        comment.author = request.user
+        comment.post = post
+        comment.save()
+        record_activity(request.user)
+        sync_mission_progress(request.user)   
+        if post.author != request.user:
+            Notification.objects.create(
+                recipient=post.author,
+                sender=request.user,
+                notification_type='comment',
+                post=post
+            )
+
+        messages.success(
+            request,
+            'Your comment has been published!'
+        )
+
+    else:
+        messages.error(
+            request,
+            'Please enter a valid comment.'
+        )
+
+    return redirect('home')

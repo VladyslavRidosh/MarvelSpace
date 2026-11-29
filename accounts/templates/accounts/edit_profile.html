@@ -6,81 +6,193 @@
 
 {% block content %}
 
-<section class="auth-section">
+<section class="auth-section profile-editor-section">
 
     <div class="auth-decoration auth-decoration-left">
         POW!
     </div>
 
-    <div class="auth-card edit-profile-card">
+    <div class="auth-card edit-profile-card profile-editor-card">
 
         <div class="auth-header">
             <span class="auth-comic-label">YOUR HERO. YOUR STORY.</span>
 
             <h1>
-                EDIT
-                <span>PROFILE!</span>
+                PROFILE
+                <span>CUSTOMIZER!</span>
             </h1>
 
-            <p>Update your identity in the MarvelSpace universe.</p>
+            <p>Build your identity in the MarvelSpace universe.</p>
         </div>
 
-        <form method="POST" enctype="multipart/form-data" class="auth-form">
+        <div class="profile-editor-layout">
 
-            {% csrf_token %}
+            <!-- EDIT FORM -->
 
-            {% if form.non_field_errors %}
-                <div class="auth-errors">
-                    {{ form.non_field_errors }}
+            <div class="profile-editor-form">
+
+                <form method="POST" enctype="multipart/form-data" class="auth-form">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="auth-errors">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="auth-field">
+                        <label for="{{ form.username.id_for_label }}">HERO NAME</label>
+                        {{ form.username }}
+
+                        {% for error in form.username.errors %}
+                            <small class="auth-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="{{ form.email.id_for_label }}">EMAIL ADDRESS</label>
+                        {{ form.email }}
+
+                        {% for error in form.email.errors %}
+                            <small class="auth-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="{{ form.avatar.id_for_label }}">PROFILE AVATAR</label>
+                        {{ form.avatar }}
+
+                        {% for error in form.avatar.errors %}
+                            <small class="auth-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="{{ form.banner.id_for_label }}">PROFILE BANNER</label>
+                        {{ form.banner }}
+
+                        {% for error in form.banner.errors %}
+                            <small class="auth-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="{{ form.bio.id_for_label }}">YOUR BIO</label>
+                        {{ form.bio }}
+
+                        {% for error in form.bio.errors %}
+                            <small class="auth-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="auth-submit-button">
+                        SAVE MY PROFILE!
+                    </button>
+
+                </form>
+
+                <div class="auth-footer">
+                    <a href="{% url 'profile' user.username %}">
+                        BACK TO MY PROFILE!
+                    </a>
                 </div>
-            {% endif %}
 
-            <div class="auth-field">
-                <label for="{{ form.username.id_for_label }}">HERO NAME</label>
-                {{ form.username }}
-
-                {% for error in form.username.errors %}
-                    <small class="auth-error">{{ error }}</small>
-                {% endfor %}
             </div>
 
-            <div class="auth-field">
-                <label for="{{ form.email.id_for_label }}">EMAIL ADDRESS</label>
-                {{ form.email }}
+            <!-- LIVE PREVIEW -->
 
-                {% for error in form.email.errors %}
-                    <small class="auth-error">{{ error }}</small>
-                {% endfor %}
+            <div class="profile-editor-preview">
+
+                <div class="profile-preview-heading">
+                    <span>LIVE PREVIEW</span>
+                    <span class="preview-status">● LIVE</span>
+                </div>
+
+                <div class="profile-preview-card">
+
+                    <div
+                        class="profile-preview-cover"
+                        id="previewBanner"
+                        {% if user.banner %}
+                            style="background-image: url('{{ user.banner.url }}');"
+                        {% endif %}
+                    >
+                        <span
+                            class="profile-preview-cover-text"
+                            id="previewBannerPlaceholder"
+                            {% if user.banner %}hidden{% endif %}
+                        >
+                            HERO PROFILE
+                        </span>
+                    </div>
+
+                    <div class="profile-preview-content">
+
+                        <div class="profile-preview-avatar">
+
+                            {% if user.avatar %}
+                                <img
+                                    src="{{ user.avatar.url }}"
+                                    alt="Avatar preview"
+                                    id="previewAvatar"
+                                >
+                                <span id="previewAvatarPlaceholder" hidden>
+                                    {{ user.username|first|upper }}
+                                </span>
+                            {% else %}
+                                <img
+                                    src=""
+                                    alt="Avatar preview"
+                                    id="previewAvatar"
+                                    hidden
+                                >
+                                <span id="previewAvatarPlaceholder">
+                                    {{ user.username|first|upper }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="profile-preview-info">
+
+                            <h2 id="previewUsername">
+                                {{ user.username }}
+                            </h2>
+
+                            <span class="profile-preview-role role-{{ user.role }}">
+                                {{ user.get_role_display }}
+                            </span>
+
+                            <p id="previewBio">
+                                {% if user.bio %}
+                                    {{ user.bio }}
+                                {% else %}
+                                    Your hero story will appear here...
+                                {% endif %}
+                            </p>
+
+                            <div class="profile-preview-xp">
+                                <strong>{{ user.xp }}</strong>
+                                <span>XP</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="profile-preview-footer">
+                        MARVELSPACE — YOUR UNIVERSE
+                    </div>
+
+                </div>
+
+                <p class="profile-preview-hint">
+                    Changes will appear here before you save your profile.
+                </p>
+
             </div>
 
-            <div class="auth-field">
-                <label for="{{ form.avatar.id_for_label }}">PROFILE AVATAR</label>
-                {{ form.avatar }}
-
-                {% for error in form.avatar.errors %}
-                    <small class="auth-error">{{ error }}</small>
-                {% endfor %}
-            </div>
-
-            <div class="auth-field">
-                <label for="{{ form.bio.id_for_label }}">YOUR BIO</label>
-                {{ form.bio }}
-
-                {% for error in form.bio.errors %}
-                    <small class="auth-error">{{ error }}</small>
-                {% endfor %}
-            </div>
-
-            <button type="submit" class="auth-submit-button">
-                SAVE MY PROFILE!
-            </button>
-
-        </form>
-
-        <div class="auth-footer">
-            <a href="{% url 'profile' user.username %}">
-                BACK TO MY PROFILE!
-            </a>
         </div>
 
     </div>
@@ -91,8 +203,66 @@
 
 </section>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const usernameInput = document.getElementById('{{ form.username.id_for_label }}');
+    const bioInput = document.getElementById('{{ form.bio.id_for_label }}');
+
+    const avatarInput = document.getElementById('{{ form.avatar.id_for_label }}');
+    const bannerInput = document.getElementById('{{ form.banner.id_for_label }}');
+
+    const previewUsername = document.getElementById('previewUsername');
+    const previewBio = document.getElementById('previewBio');
+
+    const previewAvatar = document.getElementById('previewAvatar');
+    const previewAvatarPlaceholder = document.getElementById('previewAvatarPlaceholder');
+
+    const previewBanner = document.getElementById('previewBanner');
+    const previewBannerPlaceholder = document.getElementById('previewBannerPlaceholder');
+
+    usernameInput.addEventListener('input', function () {
+        previewUsername.textContent = this.value || 'Your hero name';
+    });
+
+    bioInput.addEventListener('input', function () {
+        previewBio.textContent = this.value || 'Your hero story will appear here...';
+    });
+
+    avatarInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (file) {
+            const imageUrl = URL.createObjectURL(file);
+
+            previewAvatar.src = imageUrl;
+            previewAvatar.hidden = false;
+            previewAvatarPlaceholder.hidden = true;
+        }
+
+    });
+
+    bannerInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (file) {
+            const imageUrl = URL.createObjectURL(file);
+
+            previewBanner.style.backgroundImage = `url("${imageUrl}")`;
+            previewBannerPlaceholder.hidden = true;
+        }
+
+    });
+
+});
+</script>
+
 {% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile_editor.css' %}">
 {% endblock %}
