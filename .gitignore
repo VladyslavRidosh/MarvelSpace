@@ -69,3 +69,8 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+# ==============================
+# MARVELSPACE BACKUPS
+# ==============================
+marvelspace_data.json
+marvelspace_media.zip
