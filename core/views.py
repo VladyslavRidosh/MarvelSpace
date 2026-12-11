@@ -84,6 +84,25 @@ def explore(request):
         }
     )
 @login_required
+def saved_posts(request):
+    saved_posts = SavedPost.objects.filter(
+        user=request.user
+    ).select_related(
+        'post',
+        'post__author'
+    ).prefetch_related(
+        'post__media',
+        'post__likes'
+    )
+
+    return render(
+        request,
+        'core/saved_posts.html',
+        {
+            'saved_posts': saved_posts
+        }
+    )
+@login_required
 def notifications(request):
     Notification.objects.filter(
         recipient=request.user,

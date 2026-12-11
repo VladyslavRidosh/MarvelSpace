@@ -1,0 +1,160 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MarvelSpace — Saved Posts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/saved.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="home-page saved-page">
+
+    <section class="feed-section">
+
+        <div class="section-heading">
+            <h2 class="section-title">SAVED POSTS</h2>
+            <span class="saved-count">
+                {{ saved_posts|length }} SAVED
+            </span>
+        </div>
+
+        {% if saved_posts %}
+
+            <div class="community-feed">
+
+                {% for saved_item in saved_posts %}
+                    {% with post=saved_item.post %}
+
+                        <article
+                            class="community-post comic-panel"
+                            id="post-{{ post.id }}"
+                        >
+
+                            <div class="community-post-header">
+
+                                <a
+                                    href="{% url 'profile' post.author.username %}"
+                                    class="community-post-profile-link"
+                                >
+                                    {% if post.author.avatar %}
+                                        <img
+                                            src="{{ post.author.avatar.url }}"
+                                            alt="{{ post.author.username }}"
+                                            class="community-post-avatar"
+                                        >
+                                    {% else %}
+                                        <div class="community-post-avatar-placeholder">
+                                            {{ post.author.username|first|upper }}
+                                        </div>
+                                    {% endif %}
+                                </a>
+
+                                <div class="community-post-author">
+
+                                    <strong>
+                                        <a
+                                            href="{% url 'profile' post.author.username %}"
+                                            class="post-author-link"
+                                        >
+                                            {{ post.author.username }}
+                                        </a>
+                                    </strong>
+
+                                    <span>
+                                        {{ post.author.get_role_display }}
+                                    </span>
+
+                                    <span>
+                                        {{ post.created_at|date:"d.m.Y H:i" }}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            {% if post.caption %}
+                                <div class="community-post-caption">
+                                    {{ post.caption }}
+                                </div>
+                            {% endif %}
+
+                            <div class="saved-post-media">
+
+                                {% for media in post.media.all %}
+
+                                    {% if media.media_type == 'image' %}
+
+                                        <img
+                                            src="{{ media.file.url }}"
+                                            alt="Post image"
+                                            loading="lazy"
+                                        >
+
+                                    {% elif media.media_type == 'video' %}
+
+                                        <video controls>
+                                            <source src="{{ media.file.url }}">
+                                            Your browser does not support video.
+                                        </video>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="community-post-footer">
+
+                                <button
+                                    type="button"
+                                    class="save-button saved"
+                                    data-url="{% url 'toggle_save' post.id %}"
+                                    data-remove-on-unsave="true"
+                                >
+                                    <span class="save-icon">▣</span>
+                                    <span>SAVED</span>
+                                </button>
+
+                                <span class="likes-count">
+                                    {{ post.likes.count }} likes
+                                </span>
+
+                            </div>
+
+                        </article>
+
+                    {% endwith %}
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-feed comic-panel">
+                <h3>NO SAVED POSTS YET!</h3>
+
+                <p>
+                    Posts you save will appear here.
+                    Explore the MarvelSpace community!
+                </p>
+
+                <a href="{% url 'home' %}">
+                    EXPLORE POSTS
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/save-posts.js' %}"></script>
+{% endblock %}
